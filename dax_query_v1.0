@@ -1,0 +1,192 @@
+// Welcome to DAX query view! Learn more about DAX queries at https://aka.ms/dax-queries.
+// Right-click on tables, columns, or measures in the data pane to access quick queries, or ask Copilot for help writing DAX.
+DEFINE
+    VAR __DS0FilterTable2 = 
+        FILTER(
+            KEEPFILTERS(VALUES('User Sign-Ins'[Sign-In Date])),
+            'User Sign-Ins'[Sign-In Date] >= TODAY()-1 &&
+            'User Sign-Ins'[Sign-In Date] < TODAY()
+        )
+
+    VAR __DS0FilterTable3 = 
+        TREATAS(
+            {"Success"},
+            'User Sign-Ins'[Sign-In Status]
+        )
+
+    VAR __DS0Core = 
+        SUMMARIZECOLUMNS(
+            'User Sign-Ins'[IP Address],
+            'User'[Full Name],
+            'User'[User Name],
+            'User'[Employee ID],
+            __DS0FilterTable2,
+            __DS0FilterTable3,
+            "Sign-in Date", CALCULATE(MIN('User Sign-Ins'[Sign-In Date]))
+        )
+
+    VAR __DS0Filtered = 
+        FILTER(
+            __DS0Core,
+
+            -- IP FILTER
+            [IP Address] = "216.59.108.250"
+
+            -- HQ USERS ONLY
+            &&
+            [User Name] IN {
+                "badamu@strength.org",
+                "fadeola@strength.org",
+                "kallan@strength.org",
+                "aallen@strength.org",
+                "massad@strength.org",
+                "dbatcho@strength.org",
+                "mgbenhase@strength.org",
+                "abiestek@strength.org",
+                "lbiswas@strength.org",
+                "jbomberg@strength.org",
+                "abontrager@strength.org",
+                "cborzner@strength.org",
+                "vbriscoe@strength.org",
+                "bcannon@strength.org",
+                "rcanter@strength.org",
+                "mcantrell@strength.org",
+                "mcooke@strength.org",
+                "rcunningham@strength.org",
+                "adelacuesta@strength.org",
+                "vdelgado@strength.org",
+                "sdixon@strength.org",
+                "hdonovan@strength.org",
+                "kdownes@strength.org",
+                "zedwards@strength.org",
+                "aellis@strength.org",
+                "jelsemore@strength.org",
+                "cerani@strength.org",
+                "eeshelman@strength.org",
+                "eevancho@strength.org",
+                "peyamba@strength.org",
+                "sfajardo@strength.org",
+                "lfarrell@strength.org",
+                "afilipic@strength.org",
+                "ofoote@strength.org",
+                "sfrison@strength.org",
+                "sgayoso@strength.org",
+                "jgerst@strength.org",
+                "egizaw@strength.org",
+                "jgromley@strength.org",
+                "rhailemeskel@strength.org",
+                "chenriquez@strength.org",
+                "ahoefling@strength.org",
+                "hjackson@strength.org",
+                "jjodhpurkar@strength.org",
+                "djohnson@strength.org",
+                "mjoyal@strength.org",
+                "pkavousi@strength.org",
+                "gkelemen@strength.org",
+                "akenealy@strength.org",
+                "sking@strength.org",
+                "mkirkepstein@strength.org",
+                "rkostro@strength.org",
+                "skriegshauser@strength.org",
+                "mlemon@strength.org",
+                "llew@strength.org",
+                "ilewis@strength.org",
+                "smccullough@strength.org",
+                "mmengesha@strength.org",
+                "lmoon@strength.org",
+                "anatiello@strength.org",
+                "lnelson@strength.org",
+                "pniesen@strength.org",
+                "jpaulino@strength.org",
+                "jpoprik@strength.org",
+                "rpurcell@strength.org",
+                "mrave@strength.org",
+                "rrice@strength.org",
+                "prindfleisch@strength.org",
+                "krivens@strength.org",
+                "arivera@strength.org",
+                "sroach@strength.org",
+                "tsanders@strength.org",
+                "ksantora@strength.org",
+                "hschwartz@strength.org",
+                "cscofield@strength.org",
+                "jsherrer@strength.org",
+                "bshore@strength.org",
+                "dshore@strength.org",
+                "ashuffield@strength.org",
+                "nsickout@strength.org",
+                "lsingh@strength.org",
+                "csloat@strength.org",
+                "csmith@strength.org",
+                "courtneys@strength.org",
+                "ktaylor@strength.org",
+                "ethomson@strength.org",
+                "ztilly@strength.org",
+                "etowns@strength.org",
+                "jvandermeer@strength.org",
+                "cvega@strength.org",
+                "kvieux@strength.org",
+                "avillacorta@strength.org",
+                "cwarner@strength.org",
+                "lwashburn@strength.org",
+                "bwebstercampbell@strength.org",
+                "jweyman@strength.org",
+                "cgarland@strength.org",
+                "swilliams@strength.org",
+                "awozniak@strength.org",
+                "jyaollen@strength.org",
+                "azhou@strength.org"
+            }
+
+            -- EXCLUDED USERS
+            &&
+            NOT(
+                [User Name] IN {
+                    "info@strength.org",
+                    "testuser2@strength.org",
+                    "productionscanner@strength.org",
+                    "contactus@strength.org",
+                    "jobs@strength.org",
+                    "sos101zoomwebinar@strength.org",
+                    "employee.relations@strength.org",
+                    "spam@strength.org",
+                    "sos501zoomwebinar@strength.org",
+                    "bestpractices@strength.org",
+                    "sos102zoomwebinar@strength.org",
+                    "pbi-rdg@strength.org",
+                    "pbi_rdgmajorgifts@strength.org",
+                    "mfsn@strength.org",
+                    "socialmedia@strength.org",
+                    "pbiit@strength.org",
+                    "mail@strength.org",
+                    "SummerEBT@strength.org",
+                    "donate@strength.org",
+                    "cwproomscheduler@strength.org",
+                    "tmcassp_7678E5F0151E41F32017062819430493@sos1.onmicrosoft.com"
+                }
+            )
+        )
+
+    VAR __DS0PrimaryWindowed = 
+        TOPN(
+            2000,
+            __DS0Filtered,
+            [Full Name], 1,
+            [IP Address], 1,
+            [Employee ID], 1
+        )
+
+EVALUATE
+    SELECTCOLUMNS(
+        __DS0PrimaryWindowed,
+        "IP Address", [IP Address],
+        "Sign-in Date", [Sign-in Date],
+        "Sign-in Date (EST)", [Sign-in Date] - TIME(5,0,0),
+        "Full Name", [Full Name],
+        "Employee ID", [Employee ID]
+    )
+
+ORDER BY
+    [Full Name],
+    [IP Address],
+    [Employee ID]
